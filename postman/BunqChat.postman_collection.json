@@ -140,6 +140,30 @@
           ]
         }
       }
+    },
+    {
+      "name": "List Messages (after_id)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/groups/1/messages?after_id=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["groups","1","messages"],
+          "query": [{"key":"after_id","value":"10"}]
+        }
+      }
+    },
+    {
+      "name": "List Messages (after_time)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/groups/1/messages?after_time=2025-11-15T15:00:00",
+          "host": ["{{baseUrl}}"],
+          "path": ["groups","1","messages"],
+          "query": [{"key":"after_time","value":"2025-11-15T15:00:00"}]
+        }
+      }
     }
   ],
   "variable": [

@@ -57,36 +57,29 @@ composer start   # serves API on http://localhost:8080
 
 `{{baseUrl}}` is a Postman variable that defaults to `http://localhost:8080`.
 
-```mermaid
-sequenceDiagram
-    participant Client
-    participant API
-    participant DB
-
-    Client->>API: POST /users (username)
-    API->>DB: insert user
-    API-->>Client: {id, username}
-
-    Client->>API: POST /groups (name)
-    API->>DB: insert group
-    API-->>Client: {id, name}
-
-    Client->>API: POST /groups/{group_id}/join (user_id)
-    API->>DB: insert group_member
-    API-->>Client: 204 No Content
-
-    Client->>API: POST /groups/{group_id}/messages (user_id, content)
-    API->>DB: insert message
-    API-->>Client: {id, ...}
-
-    loop Every N seconds
-        Client->>API: GET /groups/{group_id}/messages?after_id=lastId
-        API->>DB: select new messages
-        API-->>Client: [messages]
-    end
-```
-
 ## Incremental Polling
 Use one of the optional query parameters:
 
-* `after_id` – return messages with `
+* `after_time` – return messages with `
+
+## Rate Limiting
+All endpoints are protected by a simple per-IP rate limiter implemented in `RateLimitMiddleware`.
+
+* **Default limit:** 60 requests per minute
+* **Configuration:** Adjust the number in `public/index.php` when the middleware is registered:
+
+```php
+$app->add(new RateLimitMiddleware(60)); // <-- set your own threshold
+```
+
+If a client exceeds the limit the server responds with **HTTP 429**:
+
+```json
+{
+  "status": "error",
+  "message": "Rate limit exceeded",
+  "errors": []
+}
+```
+
+When using the Postman collection you can add a small `delay` (e.g. 100 ms) between requests in the runner to avoid hitting the limit unintentionally if you lower the threshold for testing.
